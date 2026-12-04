@@ -416,13 +416,26 @@ export default function ResultsScreen({
           title="Skin Tone"
         >
           <View style={styles.toneSummary}>
-            <View style={styles.toneOrb}>
-              <Ionicons
-                name="color-palette-outline"
-                size={24}
-                color={COLORS.primaryBlue}
+            {result.skinTone.hex ? (
+              <View
+                style={[
+                  styles.toneOrb,
+                  styles.toneSwatch,
+                  {
+                    backgroundColor:
+                      result.skinTone.hex,
+                  },
+                ]}
               />
-            </View>
+            ) : (
+              <View style={styles.toneOrb}>
+                <Ionicons
+                  name="color-palette-outline"
+                  size={24}
+                  color={COLORS.primaryBlue}
+                />
+              </View>
+            )}
 
             <View style={styles.toneInfo}>
               <Text style={styles.toneValue}>
@@ -1400,6 +1413,13 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     marginRight: 13,
+  },
+
+  toneSwatch: {
+    borderRadius: 26,
+    borderWidth: 2,
+    borderColor:
+      'rgba(255,255,255,0.14)',
   },
 
   toneInfo: {

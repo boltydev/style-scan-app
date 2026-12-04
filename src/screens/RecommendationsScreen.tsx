@@ -30,6 +30,8 @@ import type {
 import type {
   ScanResult,
   RecommendationResult,
+  ColorPalette,
+  PaletteColor,
 } from '../utils/types';
 
 type Props =
@@ -572,6 +574,53 @@ export default function RecommendationsScreen({
           </>
         )}
 
+        {/* Color Palette */}
+
+        {recs.colorPalette && (
+          <>
+            <View
+              style={[
+                styles.sectionHeader,
+                styles.secondSection,
+              ]}
+            >
+              <View>
+                <Text
+                  style={
+                    styles.sectionEyebrow
+                  }
+                >
+                  YOUR COLORS
+                </Text>
+
+                <Text
+                  style={
+                    styles.sectionTitle
+                  }
+                >
+                  What to wear.
+                </Text>
+              </View>
+
+              {scan?.skinTone.hex ? (
+                <View
+                  style={[
+                    styles.skinBadge,
+                    {
+                      backgroundColor:
+                        scan.skinTone.hex,
+                    },
+                  ]}
+                />
+              ) : null}
+            </View>
+
+            <ColorPaletteCard
+              palette={recs.colorPalette}
+            />
+          </>
+        )}
+
         {/* Barber Tip */}
 
         <View style={styles.barberCard}>
@@ -875,6 +924,134 @@ function RecommendationCard({
         }
       >
         {reason}
+      </Text>
+    </View>
+  );
+}
+
+// ------------------------------------------------------
+// Color Palette
+// ------------------------------------------------------
+
+function ColorPaletteCard({
+  palette,
+}: {
+  palette: ColorPalette;
+}) {
+  return (
+    <View style={styles.paletteCard}>
+      {palette.season ? (
+        <Text style={styles.paletteSeason}>
+          {palette.season}
+        </Text>
+      ) : null}
+
+      <Text style={styles.paletteLabel}>
+        BEST COLORS
+      </Text>
+
+      <View style={styles.swatchGrid}>
+        {palette.bestColors.map((color) => (
+          <ColorSwatch
+            key={`best-${color.hex}-${color.name}`}
+            color={color}
+          />
+        ))}
+      </View>
+
+      {palette.bestColors[0]?.reason ? (
+        <Text style={styles.paletteReason}>
+          {palette.bestColors[0].reason}
+        </Text>
+      ) : null}
+
+      {palette.neutrals.length > 0 && (
+        <>
+          <Text style={styles.paletteLabel}>
+            NEUTRALS
+          </Text>
+
+          <View style={styles.swatchGrid}>
+            {palette.neutrals.map((color) => (
+              <ColorSwatch
+                key={`neutral-${color.hex}-${color.name}`}
+                color={color}
+              />
+            ))}
+          </View>
+        </>
+      )}
+
+      {palette.avoidColors.length > 0 && (
+        <>
+          <Text style={styles.paletteLabel}>
+            GO EASY ON
+          </Text>
+
+          <View style={styles.swatchGrid}>
+            {palette.avoidColors.map((color) => (
+              <ColorSwatch
+                key={`avoid-${color.hex}-${color.name}`}
+                color={color}
+                muted
+              />
+            ))}
+          </View>
+        </>
+      )}
+
+      <View style={styles.paletteFooter}>
+        <View style={styles.metalChip}>
+          <Ionicons
+            name="diamond-outline"
+            size={13}
+            color={
+              palette.metals === 'Silver'
+                ? '#D7DCE6'
+                : COLORS.warning
+            }
+          />
+
+          <Text style={styles.metalText}>
+            {palette.metals === 'Both'
+              ? 'Gold or silver'
+              : palette.metals}{' '}
+            accessories
+          </Text>
+        </View>
+      </View>
+
+      {palette.tip ? (
+        <Text style={styles.barberText}>
+          {palette.tip}
+        </Text>
+      ) : null}
+    </View>
+  );
+}
+
+function ColorSwatch({
+  color,
+  muted,
+}: {
+  color: PaletteColor;
+  muted?: boolean;
+}) {
+  return (
+    <View style={styles.swatchItem}>
+      <View
+        style={[
+          styles.swatchCircle,
+          { backgroundColor: color.hex },
+          muted && styles.swatchMuted,
+        ]}
+      />
+
+      <Text
+        style={styles.swatchName}
+        numberOfLines={2}
+      >
+        {color.name}
       </Text>
     </View>
   );
@@ -1481,6 +1658,105 @@ const styles = StyleSheet.create({
     fontSize: 12,
     lineHeight: 20,
     marginTop: 14,
+  },
+
+  // Color Palette
+
+  skinBadge: {
+    width: 46,
+    height: 46,
+    borderRadius: 23,
+    borderWidth: 2,
+    borderColor:
+      'rgba(255,255,255,0.14)',
+  },
+
+  paletteCard: {
+    borderRadius: 21,
+    backgroundColor: COLORS.surface,
+    borderWidth: 1,
+    borderColor: COLORS.border,
+    padding: 17,
+  },
+
+  paletteSeason: {
+    color: COLORS.text,
+    fontSize: 18,
+    fontWeight: '700',
+    marginBottom: 4,
+  },
+
+  paletteLabel: {
+    color: COLORS.muted,
+    fontSize: 9,
+    fontWeight: '800',
+    letterSpacing: 1.4,
+    marginTop: 14,
+    marginBottom: 10,
+  },
+
+  swatchGrid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    marginHorizontal: -4,
+  },
+
+  swatchItem: {
+    width: '25%',
+    alignItems: 'center',
+    paddingHorizontal: 4,
+    marginBottom: 10,
+  },
+
+  swatchCircle: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    borderWidth: 1,
+    borderColor:
+      'rgba(255,255,255,0.16)',
+  },
+
+  swatchMuted: {
+    opacity: 0.45,
+  },
+
+  swatchName: {
+    color: COLORS.secondary,
+    fontSize: 10,
+    lineHeight: 13,
+    textAlign: 'center',
+    marginTop: 6,
+  },
+
+  paletteReason: {
+    color: COLORS.secondary,
+    fontSize: 12,
+    lineHeight: 19,
+  },
+
+  paletteFooter: {
+    flexDirection: 'row',
+    marginTop: 14,
+  },
+
+  metalChip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    borderRadius: 14,
+    borderWidth: 1,
+    borderColor: COLORS.border,
+    backgroundColor:
+      COLORS.surfaceLight,
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+  },
+
+  metalText: {
+    color: COLORS.text,
+    fontSize: 11,
+    fontWeight: '600',
+    marginLeft: 6,
   },
 
   // Actions

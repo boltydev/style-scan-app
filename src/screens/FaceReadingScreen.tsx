@@ -412,6 +412,72 @@ export default function FaceReadingScreen({
           </>
         ) : null}
 
+        {/* Skin Tone */}
+
+        {reading?.skinTone ? (
+          <>
+            <View style={styles.sectionHeader}>
+              <Text
+                style={styles.sectionEyebrow}
+              >
+                SKIN TONE
+              </Text>
+
+              <Text
+                style={styles.sectionTitle}
+              >
+                Measured from your photo.
+              </Text>
+            </View>
+
+            <View style={styles.skinCard}>
+              <View style={styles.skinTop}>
+                <View
+                  style={[
+                    styles.skinSwatch,
+                    {
+                      backgroundColor:
+                        reading.skinTone.hex,
+                    },
+                  ]}
+                />
+
+                <View style={styles.skinInfo}>
+                  <Text style={styles.skinTone}>
+                    {reading.skinTone.tone}
+                  </Text>
+
+                  <Text
+                    style={styles.runnerUp}
+                  >
+                    {reading.skinTone.undertone}{' '}
+                    undertone ·{' '}
+                    {reading.skinTone.hex}
+                  </Text>
+
+                  <ConfidenceBadge
+                    confidence={
+                      reading.skinTone
+                        .confidence
+                    }
+                  />
+                </View>
+              </View>
+
+              <View
+                style={styles.cardDivider}
+              />
+
+              <Text style={styles.insightText}>
+                {reading.skinTone.notes} Your
+                stylist will use this color to
+                pick clothing colors that suit
+                you.
+              </Text>
+            </View>
+          </>
+        ) : null}
+
         {/* Photo Quality */}
 
         <View style={styles.sectionHeader}>
@@ -919,6 +985,40 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: COLORS.border,
     paddingHorizontal: 15,
+  },
+
+  skinCard: {
+    backgroundColor:
+      COLORS.surface,
+    borderRadius: 20,
+    borderWidth: 1,
+    borderColor: COLORS.border,
+    padding: 15,
+  },
+
+  skinTop: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+
+  skinSwatch: {
+    width: 64,
+    height: 64,
+    borderRadius: 32,
+    borderWidth: 2,
+    borderColor:
+      'rgba(255,255,255,0.14)',
+    marginRight: 15,
+  },
+
+  skinInfo: {
+    flex: 1,
+  },
+
+  skinTone: {
+    color: COLORS.text,
+    fontSize: 24,
+    fontWeight: '700',
   },
 
   // Rows

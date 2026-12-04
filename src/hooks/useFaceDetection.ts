@@ -2,6 +2,7 @@ import { useState, useCallback } from 'react';
 import { Image } from 'react-native';
 import FaceDetection from '@react-native-ml-kit/face-detection';
 import { estimateFaceShape } from '../utils/faceShape';
+import { measureSkinTone } from '../utils/skinTone';
 import type { FaceReading } from '../utils/types';
 
 function getImageWidth(uri: string): Promise<number | null> {
@@ -35,6 +36,14 @@ export function useFaceDetection() {
         f.frame.width * f.frame.height > biggest.frame.width * biggest.frame.height ? f : biggest
       );
 
+      // A failed skin reading shouldn't lose the rest of the face reading.
+      const skinTone = imageWidth
+        ? await measureSkinTone(photoUri, main, imageWidth).catch((e) => {
+            console.warn('Skin tone reading failed:', e instanceof Error ? e.message : e);
+            return null;
+          })
+        : null;
+
       return {
         geometry: {
           bounds: {
@@ -48,6 +57,7 @@ export function useFaceDetection() {
           smilingProbability: main.smilingProbability,
         },
         faceShape: estimateFaceShape(main),
+        skinTone,
         pitchAngle: main.rotationX ?? 0,
         leftEyeOpenProbability: main.leftEyeOpenProbability,
         rightEyeOpenProbability: main.rightEyeOpenProbability,
